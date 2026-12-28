@@ -3,8 +3,7 @@
 //! 错误类型。
 //!
 //! 手写 `Display` 而不引入 `thiserror`：变体只有十来个，而本 crate 的
-//! `[dependencies]` 想锁在密码学原语 + base64 上 —— 与 security-rust 的
-//! 极简取向一致。`druid-util::crypto` 的 `CryptoError` 也是这么写的。
+//! `[dependencies]` 想锁在密码学原语 + base64 上，不值得为此多一棵宏依赖树。
 
 use std::fmt;
 
@@ -67,9 +66,9 @@ pub enum Error {
     InvalidColumnRef(String),
     /// 载荷是**另一种**格式的密文 —— 拿应用侧的载荷去解 DB 侧的列，或反之。
     ///
-    /// 两个格式各有版本字节（应用侧 `0x01`、DB 侧 `0x02`），所以这里能立刻分辨
-    /// 出来，而不是等到解密失败。没有这道闸，把应用侧密文塞进 DB 列会被当成
-    /// 明文**再加密一遍**，静默产生解不开的数据。
+    /// 两条路径各有互不相同的版本字节（应用侧当前 `0x03` / 旧 `0x01`，DB 侧当前
+    /// `0x04` / 旧 `0x02`），所以这里能立刻分辨出来，而不是等到解密失败。没有这道闸，
+    /// 把应用侧密文塞进 DB 列会被当成明文**再加密一遍**，静默产生解不开的数据。
     WrongFormat {
         /// 实际看到的格式字节。
         found: u8,
@@ -112,7 +111,7 @@ impl fmt::Display for Error {
             Self::WrongFormat { found, expected } => write!(
                 f,
                 "载荷格式不匹配：看到 0x{found:02x}，此处需要 0x{expected:02x} \
-                 —— 应用侧与应用侧、DB 侧与 DB 侧的密文不可混用"
+                 —— 应用侧与 DB 侧的密文不可混用"
             ),
         }
     }
@@ -158,6 +157,12 @@ mod tests {
             assert!(!s.is_empty(), "{e:?} 渲染为空");
             assert!(std::error::Error::source(e).is_none());
         }
+        let s = Error::WrongFormat {
+            found: 0x01,
+            expected: 0x04,
+        }
+        .to_string();
+        assert!(s.contains("应用侧与 DB 侧"), "{s}");
     }
 
     /// 关键诊断信息不能丢：长度错误必须同时给出期望值与实际值。

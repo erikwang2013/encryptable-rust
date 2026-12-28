@@ -6,8 +6,7 @@
 //! 取而代之的正确性锚点是一组**性质**：往返恒等、篡改必被拒、错误密钥必被拒、
 //! 随机 nonce 不重复、DB 路径确定性、两种载荷互不通用。
 //!
-//! 语料用手写 LCG 生成而不引 proptest/quickcheck —— 与 security-rust 的做法一致，
-//! 确定性、可复现、零依赖。
+//! 语料用手写 LCG 生成而不引 proptest/quickcheck —— 确定性、可复现、零依赖。
 
 use base64::Engine as _;
 use encryptable::config::{ArrayConfig, DbDriver};

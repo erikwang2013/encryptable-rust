@@ -5,6 +5,47 @@
 本文件记录本 crate 的显著变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.0.1] - 2026-12-29
+
+依赖安全更新与文案修正。**密文格式没有变化，2.0.0 的数据不需要迁移。**
+
+### 安全
+
+- `cargo audit`：14 个漏洞 + 6 个警告（unsound / yanked）→ 1 个漏洞、0 个警告。
+  - `actix-web` 4.25.1 / `actix-http` 3.25.0，修掉 7 个 RUSTSEC-2026-0446 /
+    0447 / 0448 / 0455 / 0552 / 0553 / 0554；`Cargo.toml` 下限提到 4.21，
+    并把默认 feature 原样列出、只把 `cookies` 换成 `cookies-0_18`，甩掉
+    `cookie` 0.16.2（RUSTSEC-2026-0594）。
+  - `rocket` 0.5.5（不再依赖 unsound 的 `ref-swap`，RUSTSEC-2026-0528），
+    `Cargo.toml` 下限同步提到 0.5.5。
+  - `cookie` 0.18.4（RUSTSEC-2026-0594）、`serde_json` 1.0.157（RUSTSEC-2026-0649 /
+    0650 / 0659，`Cargo.toml` 下限同步提到 1.0.157）、`url` 2.5.9
+    （RUSTSEC-2026-0592）、`rustix` 1.1.7（RUSTSEC-2026-0486），以及 yanked 的
+    `serde` / `serde_core` / `serde_derive` 1.0.230、`pin-project-lite` 0.2.19。
+- 剩余 1 个无法在本库修复：h2 0.3.27（RUSTSEC-2026-0258，空 DATA 帧 DoS），
+  来自 `actix-web` 的可选集成路径。h2 0.3.x 没有修复版，actix-http 3.25.0 仍锁
+  `^0.3.27`；默认构建不含该依赖，启用 `actix-web` feature 的构建需等上游修复。
+- 如果下游自己的 `actix-web` 依赖开着默认 feature（其中的 `cookies` 仍启用
+  cookie 0.16），Cargo 的 feature 并集会把 cookie 0.16 带回依赖树 —— 请同步升级
+  actix-web 到 4.21+ 并改用 `cookies-0_18`。另外，actix-web 4.21+ 与 rocket 0.5.5
+  的上游 MSRV 是 1.89；本 crate 的 1.88 承诺只覆盖默认构建（CI 的 MSRV job 同此）。
+
+### 修复
+
+- `Error::WrongFormat` 的 `Display` 文案笔误：「应用侧与应用侧、DB 侧与 DB 侧」
+  改为「应用侧与 DB 侧」，并在单元测试里加断言钉住。
+- `Error::WrongFormat` 的文档仍写着旧格式字节 `0x01` / `0x02`，更新为两代并存
+  （应用侧 `0x03` / `0x01`，DB 侧 `0x04` / `0x02`）；`EnvConfig::from_env` 里过期的
+  「2.0 计划改为返回 `Result`」改为说明该签名变更留待下一个主版本。
+- 清理注释里残留的外部实现对照（`src/error.rs`、`tests/invariants.rs`、`Cargo.toml`、
+  `.gitignore`），与 1.3.0 起「设计理由自洽、不引用外部实现」的约定一致。
+
+### 文档
+
+- README（中 / 英）框架兼容表：salvo 从 `1.0` 改为 `1`（锁定版本为 1.3.x）。
+- README（中 / 英）测试计数按实测修正：默认 181 → **182**、`serde` 187 → **188**、
+  全特性 233 → **234**（2.0.0 的计数少算 1 个）。
+
 ## [2.0.0] - 2026-11-05
 
 破坏性清理 + 依赖安全更新。**密文格式没有变化，2.0 不需要迁移数据。**
@@ -322,6 +363,7 @@
 
 运行时只有 4 个：`aes-gcm` · `aes` · `zeroize` · `base64`。
 
+[2.0.1]: https://github.com/erikwang2013/encryptable-rust/releases/tag/v2.0.1
 [2.0.0]: https://github.com/erikwang2013/encryptable-rust/releases/tag/v2.0.0
 [1.3.0]: https://github.com/erikwang2013/encryptable-rust/releases/tag/v1.3.0
 [1.2.1]: https://github.com/erikwang2013/encryptable-rust/releases/tag/v1.2.1

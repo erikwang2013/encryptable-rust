@@ -365,7 +365,7 @@ impl Guarded for AppState {
 | **actix-web** 4 | `actix-web` | Implements `FromRequest`, reading the `Data<Guard>` in `app_data` | `async fn h(guard: Guard)` |
 | **rocket** 0.5 | `rocket` | Implements the `FromRequest` request guard, reading `manage`d state | `fn h(guard: Guard)` |
 | **poem** 3 | `poem` | Implements `FromRequest`, reading the extension injected by `.data(...)` | `async fn h(guard: Guard)` |
-| **salvo** 1.0 | `salvo` | Implements `Extractible`, reading the `Depot` | `async fn h(guard: Guard)` |
+| **salvo** 1 | `salvo` | Implements `Extractible`, reading the `Depot` | `async fn h(guard: Guard)` |
 | **warp** 0.4 | `warp` | No extractor trait; provides a `with_guard` combinator | `.and(with_guard(g)).map(\|g: Guard\| …)` |
 | **e-cat** 4 | `ecat` | A standard tower `Layer`/`Service`, putting the guard into request extensions | `Extension<Guard>` |
 
@@ -621,7 +621,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-The default build has **181 tests passing** (plus 1 that is `#[ignore]`d by default and needs a real MySQL), `--features serde` gives **187**, and all features together (including the eight adapter suites and their doc examples) give **233**. Each framework feature brings its own set of adapter tests, compiled only when that feature is on:
+The default build has **182 tests passing** (plus 1 that is `#[ignore]`d by default and needs a real MySQL), `--features serde` gives **188**, and all features together (including the eight adapter suites and their doc examples) give **234**. Each framework feature brings its own set of adapter tests, compiled only when that feature is on:
 
 ```bash
 cargo test --features axum        # one set per framework

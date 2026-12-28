@@ -2,7 +2,7 @@
 
 [package]
 name = "encryptable-rust"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 rust-version = "1.88"
 description = "为敏感字段提供「可检索的匿名化 / 加密」能力：写入数据库前加密，读出时解密，并可生成与 MySQL / PostgreSQL 兼容的 SQL 片段"
@@ -56,21 +56,39 @@ zeroize = "1"
 base64 = "0.22"
 # 密钥分离（HKDF-SHA256）：DB 侧的确定性 ECB 是一条 E_K(·) 加密预言机，与 GCM 同住
 # 一把主密钥会同时拆掉机密性与完整性（完整论证见 src/support/subkeys.rs）。
-# 两个都是纯 Rust 小依赖，与 security-rust 的极简取向一致。
+# 两个都是纯 Rust 小依赖。
 hkdf = "0.12"
 sha2 = "0.10"
 
 serde = { version = "1", features = ["derive"], optional = true }
-serde_json = { version = "1", optional = true }
+# 下限钉在修掉 RUSTSEC-2026-0649/0650/0659 的版本（栈溢出、RawValue、bool map key）。
+serde_json = { version = "1.0.157", optional = true }
 
 # ── 框架集成（全部 opt-in）────────────────────────────────────────────────
 # 一律保留各框架的默认 feature：适配层要用的是它们的路由/提取器核心，
 # 而那几块常常挂在默认 feature 上。反正这些依赖只在用户主动开启对应 feature
 # 时才进图，且用户自己的框架依赖本来就会把默认 feature 拉进来（Cargo 取并集），
 # 在这里关掉除了让 `cargo check --features <那一个>` 编译不过之外没有收益。
+#
+# 唯一例外是 actix-web：默认的 `cookies` feature 仍锁在 cookie 0.16
+# （RUSTSEC-2026-0594，修复只发在 0.18.3+）。这里把默认 feature 原样列出、
+# 只把 `cookies` 换成新的 `cookies-0_18`（4.21 起提供），其余行为不变。
+# `http2` 保留：上游 actix-http 仍锁 h2 0.3.27（RUSTSEC-2026-0258，0.3.x 无修复版），
+# 关掉 http2 能消掉告警但那是功能回归；残留说明见 CHANGELOG。
 axum = { version = "0.8", optional = true }
-actix-web = { version = "4", optional = true }
-rocket = { version = "0.5", optional = true }
+actix-web = { version = "4.21", optional = true, default-features = false, features = [
+    "macros",
+    "compress-brotli",
+    "compress-gzip",
+    "compress-zstd",
+    "cookies-0_18",
+    "http2",
+    "unicode",
+    "compat",
+    "ws",
+] }
+# 0.5.5 起不再依赖 unsound 的 ref-swap（RUSTSEC-2026-0528）。
+rocket = { version = "0.5.5", optional = true }
 poem = { version = "3", optional = true }
 salvo = { version = "1", optional = true }
 warp = { version = "0.4", optional = true }

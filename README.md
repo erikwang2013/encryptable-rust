@@ -389,7 +389,7 @@ impl Guarded for AppState {
 | **actix-web** 4 | `actix-web` | 实现 `FromRequest`，读 `app_data` 里的 `Data<Guard>` | `async fn h(guard: Guard)` |
 | **rocket** 0.5 | `rocket` | 实现请求守卫 `FromRequest`，读 `manage` 的托管状态 | `fn h(guard: Guard)` |
 | **poem** 3 | `poem` | 实现 `FromRequest`，读 `.data(...)` 注入的扩展 | `async fn h(guard: Guard)` |
-| **salvo** 1.0 | `salvo` | 实现 `Extractible`，读 `Depot` | `async fn h(guard: Guard)` |
+| **salvo** 1 | `salvo` | 实现 `Extractible`，读 `Depot` | `async fn h(guard: Guard)` |
 | **warp** 0.4 | `warp` | 无提取器 trait，提供 `with_guard` 组合子 | `.and(with_guard(g)).map(\|g: Guard\| …)` |
 | **e-cat** 4 | `ecat` | 标准 tower `Layer`/`Service`，往请求扩展塞守卫 | `Extension<Guard>` |
 
@@ -645,7 +645,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-默认构建 **181 个测试通过**（另有 1 个默认 `#[ignore]`，它要连真实 MySQL），`--features serde` 是 **187 个**，全特性（含八个框架适配层的测试与文档示例）是 **233 个**。每个框架 feature 各自再带一套适配层测试，只在开启该 feature 时编译：
+默认构建 **182 个测试通过**（另有 1 个默认 `#[ignore]`，它要连真实 MySQL），`--features serde` 是 **188 个**，全特性（含八个框架适配层的测试与文档示例）是 **234 个**。每个框架 feature 各自再带一套适配层测试，只在开启该 feature 时编译：
 
 ```bash
 cargo test --features axum        # 每个框架一套

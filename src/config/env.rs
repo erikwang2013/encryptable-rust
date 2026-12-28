@@ -73,7 +73,7 @@ impl EnvConfig {
     /// 构造器的签名（`-> Self`）没法把错误交给调用方。报错消息会带上真实原因。
     /// 不想冒险的调用点请用 [`from_env_with`](Self::from_env_with)，它是 `Result`。
     ///
-    /// （2.0 计划把本方法也改成返回 `Result`，并顺带解决 `Default` 不该失败的问题。）
+    /// （把本方法改成返回 `Result` 会破坏 2.x 的既有签名，留待下一个主版本。）
     pub fn from_env() -> Self {
         Self::from_env_with(|k| std::env::var(k).ok()).unwrap_or_else(|e| {
             panic!("ENCRYPTION_PREVIOUS_KEYS 解析失败：{e}（详见 EnvConfig 文档）")
