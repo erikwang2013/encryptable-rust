@@ -58,7 +58,7 @@ base64 = "0.22"
 # 一把主密钥会同时拆掉机密性与完整性（完整论证见 src/support/subkeys.rs）。
 # 两个都是纯 Rust 小依赖。
 hkdf = "0.12"
-sha2 = "0.10"
+sha2 = "0.11"
 
 serde = { version = "1", features = ["derive"], optional = true }
 # 下限钉在修掉 RUSTSEC-2026-0649/0650/0659 的版本（栈溢出、RawValue、bool map key）。
